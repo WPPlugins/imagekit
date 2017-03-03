@@ -96,10 +96,11 @@ function imagekit_get_size_info($size){
  */
 function imagekit_extract_img_details($content) {
 	global $imagekit_options;
-	$new_host = imagekit_ensure_valid_url($imagekit_options['url_pattern']);
+	$imagekitId = $imagekit_options['imagekit_id'];
+	$new_host = imagekit_ensure_valid_url("https://ik.imagekit.io/".$imagekit_options['imagekit_id']);
 	$group = "";
 
-	if($new_host) {
+	if(!empty($imagekitId) && $new_host) {
 		$group = preg_quote($new_host, "/");
 	}
 
@@ -142,8 +143,9 @@ function imagekit_extract_img_details($content) {
  */
 function imagekit_replace_host($str, $require_prefix = false) {
 	global $imagekit_options;
-	$new_host = imagekit_ensure_valid_url($imagekit_options['url_pattern']);
-	if(!$new_host)
+	$imagekit_id = $imagekit_options['imagekit_id'];
+	$new_host = imagekit_ensure_valid_url("https://ik.imagekit.io/".$imagekit_options['imagekit_id']);
+	if(empty($imagekit_id) || !$new_host)
 		return array($str, false);
 	// @TODO - add srcset support too
 	$prefix = $require_prefix? 'src=[\'"]': '';
@@ -161,18 +163,19 @@ function imagekit_replace_host($str, $require_prefix = false) {
  */
 function imagekit_replace_src($src, $size) {
 	global $imagekit_options;
-	$new_host = imagekit_ensure_valid_url($imagekit_options['url_pattern']);
+	$imagekit_id = $imagekit_options['imagekit_id'];
+	$new_host = imagekit_ensure_valid_url("https://ik.imagekit.io/".$imagekit_options['imagekit_id']);
 	$size_info = imagekit_get_size_info($size);
-	if(!empty($new_host) && $size_info){
+	if(!empty($imagekit_id) && !empty($new_host) && $size_info){
 		list($src, $match_src) = imagekit_replace_host($src, false);
 		if ($match_src) {
 			$transformation = array();
 			// if (isset($size_info['crop']) && $size_info['crop'])
 			// 	array_push($params, 'fit=crop');
 			if (isset($size_info['width']) && $size_info['width'])
-				array_push($transformation, 'w-'.$size_info['width']);
+				array_push($transformation, 'w_'.$size_info['width']);
 			if (isset($size_info['height']) && $size_info['height'])
-				array_push($transformation, 'h-'.$size_info['height']);
+				array_push($transformation, 'h_'.$size_info['height']);
 			$transformationString = "tr:" . implode(',', $transformation) . "/";
 
 			// now insert this transformation string in url
@@ -185,8 +188,9 @@ function imagekit_replace_src($src, $size) {
 add_filter('image_downsize', 'imagekit_no_image_downsize', 10, 3);
 function imagekit_no_image_downsize($return, $id, $size) {
 	global $imagekit_options;
-	$new_host = imagekit_ensure_valid_url($imagekit_options['url_pattern']);
-	if(empty($new_host)) {
+	$imagekit_id = $imagekit_options['imagekit_id'];
+	$new_host = imagekit_ensure_valid_url("https://ik.imagekit.io/".$imagekit_options['imagekit_id']);
+	if(empty($imagekit_id) || empty($new_host)) {
 		return $return;
 	}
 	$url = wp_get_attachment_url($id);
@@ -199,13 +203,14 @@ add_filter('the_content', 'imagekit_replace_non_wp_images');
 function imagekit_replace_non_wp_images($content){
 	list($content, $match) = imagekit_replace_host($content, true);
 	global $imagekit_options;
-	$new_host = imagekit_ensure_valid_url($imagekit_options['url_pattern']);
-	if(!empty($new_host) && $match) {
+	$imagekit_id = $imagekit_options['imagekit_id'];
+	$new_host = imagekit_ensure_valid_url("https://ik.imagekit.io/".$imagekit_options['imagekit_id']);
+	if(!empty($imagekit_id) && !empty($new_host) && $match) {
 		//remove ---x--- from the end and add transformation string accordingly
 		foreach (imagekit_extract_img_details($content) as $img) {
 			$transformation = array();
-			if($img['w']) array_push($transformation, 'w-'.$img['w']);
-			if($img['h']) array_push($transformation, 'h-'.$img['h']);
+			if($img['w']) array_push($transformation, 'w_'.$img['w']);
+			if($img['h']) array_push($transformation, 'h_'.$img['h']);
 			$transformationExist = strpos($img['urlWithoutHostAndParam'], 'tr');
 
 			if($transformationExist === false) {

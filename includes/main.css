@@ -8,3 +8,8 @@
     font-style: italic;
     margin: 0;
 }
+
+.imagekit-setting-page .bullets-ul {
+	list-style-type: circle;
+    padding-left: 25px;
+}

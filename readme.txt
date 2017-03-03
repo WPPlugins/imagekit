@@ -4,7 +4,7 @@ Donate link:
 Tags: images,image management, image manipulation, image optimization, image optimisation,imagekit, wepb,photo, photos, picture, pictures, thumbnail, thumbnails, upload, batch, cdn, content delivery network
 Requires at least: 3.3
 Tested up to: 4.5.3
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,14 +63,11 @@ An answer to that question.
 
 == Changelog ==
 
-= 1.0.1 =
-* A bug fix in transformation string logic.
+First version
 
 == Upgrade notice ==
 
-= 1.0.1 =
-
-Upgrade to this version for resize transformations to work properly.
+First version
 
 == Arbitrary section 1 ==
 
