@@ -173,9 +173,9 @@ function imagekit_replace_src($src, $size) {
 			// if (isset($size_info['crop']) && $size_info['crop'])
 			// 	array_push($params, 'fit=crop');
 			if (isset($size_info['width']) && $size_info['width'])
-				array_push($transformation, 'w_'.$size_info['width']);
+				array_push($transformation, 'w-'.$size_info['width']);
 			if (isset($size_info['height']) && $size_info['height'])
-				array_push($transformation, 'h_'.$size_info['height']);
+				array_push($transformation, 'h-'.$size_info['height']);
 			$transformationString = "tr:" . implode(',', $transformation) . "/";
 
 			// now insert this transformation string in url
@@ -209,8 +209,8 @@ function imagekit_replace_non_wp_images($content){
 		//remove ---x--- from the end and add transformation string accordingly
 		foreach (imagekit_extract_img_details($content) as $img) {
 			$transformation = array();
-			if($img['w']) array_push($transformation, 'w_'.$img['w']);
-			if($img['h']) array_push($transformation, 'h_'.$img['h']);
+			if($img['w']) array_push($transformation, 'w-'.$img['w']);
+			if($img['h']) array_push($transformation, 'h-'.$img['h']);
 			$transformationExist = strpos($img['urlWithoutHostAndParam'], 'tr');
 
 			if($transformationExist === false) {
