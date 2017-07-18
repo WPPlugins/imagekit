@@ -4,7 +4,7 @@ Plugin Name: ImageKit
 Description: A WordPress plugin to automatically fetch your WordPress images via <a href="https://www.imagekit.io" target="_blank">ImageKit</a> for optimization and super fast delivery. <a href="https://imagekit.io/blog/how-to-optimize-images-on-wordpress-website-using-imagekit/" target="_blank">Learn more</a> from documentation.
 Author: ImageKit
 Author URI: https://imagekit.io
-Version: 2.0.0
+Version: 2.0.1
 */
 
 // Variables
@@ -29,14 +29,14 @@ add_action( 'template_redirect', function() {
 	}
 
 	// load class
-	require_once __DIR__ . '/includes/ImageKit.php';
+	require_once __DIR__ . '/includes/ImageKitReWriter.php';
 
 	// get url of cdn & site
 	$cdn_url = "https://ik.imagekit.io/".$imagekitId;
 	$site_url = get_home_url();
 
 	// instantiate class
-	$imageKit = new ImageKit( $cdn_url, $site_url );
+	$imageKit = new ImageKitReWriter( $cdn_url, $site_url );
 	ob_start(
 		array(&$imageKit, 'rewrite')
 	);
