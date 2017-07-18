@@ -3,8 +3,8 @@ Contributors: imagekit
 Donate link: 
 Tags: images,image management, image manipulation, image optimization, image optimisation,imagekit, wepb,photo, photos, picture, pictures, thumbnail, thumbnails, upload, batch, cdn, content delivery network
 Requires at least: 3.3
-Tested up to: 4.5.3
-Stable tag: 1.0.4
+Tested up to: 4.7.2
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,7 +36,7 @@ You just need to [Create an account](https://imagekit.io/registration) on ImageK
 * [Main website](https://imagekit.io)
 * [Website analyzer](https://imagekit.io/website-analyzer)
 * [Features](https://imagekit.io/features)
-* [Developer documentation](https://docs.imagekit.io/)
+* [Developer documentation](https://imagekit.io/blog)
 
 = Support =
 

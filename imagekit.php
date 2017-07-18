@@ -1,16 +1,47 @@
 <?php
 /*
 Plugin Name: ImageKit
-Description: A WordPress plugin to automatically fetch your WordPress images via <a href="https://www.imagekit.io" target="_blank">ImageKit</a> for optimization and super fast delivery. <a href="https://docs.imagekit.io/" target="_blank">Learn more</a> from documentation.
+Description: A WordPress plugin to automatically fetch your WordPress images via <a href="https://www.imagekit.io" target="_blank">ImageKit</a> for optimization and super fast delivery. <a href="https://imagekit.io/blog/how-to-optimize-images-on-wordpress-website-using-imagekit/" target="_blank">Learn more</a> from documentation.
 Author: ImageKit
 Author URI: https://imagekit.io
-Version: 1.0.4
+Version: 2.0.0
 */
 
 // Variables
+
 $imagekit_options = get_option('imagekit_settings');
 
-include('includes/main.php');
+if( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+add_action( 'template_redirect', function() {
+	// Don't run if SCRIPT_DEBUG is set to true
+	if( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) {
+		return;
+	}
+
+	global $imagekit_options;
+	$imagekitId = $imagekit_options['imagekit_id'];	
+
+	if(empty($imagekitId)) {
+		return;
+	}
+
+	// load class
+	require_once __DIR__ . '/includes/ImageKit.php';
+
+	// get url of cdn & site
+	$cdn_url = "https://ik.imagekit.io/".$imagekitId;
+	$site_url = get_home_url();
+
+	// instantiate class
+	$imageKit = new ImageKit( $cdn_url, $site_url );
+	ob_start(
+		array(&$imageKit, 'rewrite')
+	);
+});
+
 include('includes/setting.php');
 
 // Settings
