@@ -2,6 +2,10 @@
 function imagekit_render_imagekit_setting_page() {
 	global $imagekit_options;
 
+	$imagekit_options["file_type"] = $imagekit_options["file_type"] ? $imagekit_options["file_type"] : "*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.ico";
+	$imagekit_options["custom_files"] = $imagekit_options["custom_files"] ? $imagekit_options["custom_files"] : "favicon.ico\ncustom-directory";
+	$imagekit_options["reject_files"] = $imagekit_options["reject_files"] ? $imagekit_options["reject_files"] : "wp-content/uploads/wpcf7_captcha/*\nwp-content/uploads/imagerotator.swf\ncustom-directory*.mp4";
+
 	ob_start();
 
 	wp_enqueue_style('xyz', plugins_url('imagekit') . '/includes/main.css');
@@ -45,6 +49,34 @@ function imagekit_render_imagekit_setting_page() {
 					  value="<?php echo isset($imagekit_options['imagekit_id']) ? $imagekit_options['imagekit_id'] : ''; ?>" 
 					  style="width:270px" />
 					  <p class="help-text">Enter the Imagekit Id used during registration in step 1</p>
+					</td>
+				</tr>
+				<tr>
+					<th style="width: 100px;"><label class="description" for="imagekit_settings[file_type]"><?php _e('File types', 'imagekit_domain'); ?></th>
+					<td>
+					  <input id="imagekit_settings[file_type]" type="text" 
+					  name="imagekit_settings[file_type]" 
+					  value="<?php echo isset($imagekit_options['file_type']) ? $imagekit_options['file_type'] : ''; ?>" 
+					  style="width:270px" />
+					  <p class="help-text">Specify the file types that you want to be loaded via ImageKit</p>
+					</td>
+				</tr>
+				<tr>
+					<th style="width: 100px;"><label class="description" for="imagekit_settings[custom_files]"><?php _e('Custom files', 'imagekit_domain'); ?></th>
+					<td>
+						<textarea id="imagekit_settings[custom_files]" name="imagekit_settings[custom_files]"
+							cols="40"
+							rows="5"><?php echo isset($imagekit_options['custom_files']) ? $imagekit_options['custom_files'] : ''; ?></textarea><br />
+						<p class="help-text">Specify any files or directories outside of theme or other common directories to be loaded via ImageKit</p>
+					</td>
+				</tr>
+				<tr>
+					<th style="width: 100px;"><label class="description" for="imagekit_settings[reject_files]"><?php _e('Rejected files', 'imagekit_domain'); ?></th>
+					<td>
+						<textarea id="imagekit_settings[reject_files]" name="imagekit_settings[reject_files]"
+							cols="40"
+							rows="5"><?php echo isset($imagekit_options['reject_files']) ? $imagekit_options['reject_files'] : ''; ?></textarea><br />
+						<p class="help-text">Specify any files or directories that you do not want to load via ImageKit</p>
 					</td>
 				</tr>
 			</table>

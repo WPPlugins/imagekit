@@ -4,7 +4,7 @@ Donate link:
 Tags: images,image management, image manipulation, image optimization, image optimisation,imagekit, wepb,photo, photos, picture, pictures, thumbnail, thumbnails, upload, batch, cdn, content delivery network
 Requires at least: 3.3
 Tested up to: 4.7.2
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,9 +53,21 @@ You just need to [Create an account](https://imagekit.io/registration) on ImageK
 
 == Frequently asked questions ==
 
-= A question that someone might have =
+= Do I have to register on ImageKit.io to use this module? =
 
-An answer to that question.
+Yes, you need to create an account on https://imagekit.io first to use this plugin.
+
+= Do I have to manually change the old posts to optimize their images? =
+
+No, this plugin automatically takes care of that.
+
+= Can I configure this plugin to use ImageKit for custom upload directories? =
+
+Yes, you can specify any number of custom directory locations on plugin settings page
+
+= Does ImageKit support all image formats? =
+
+ImageKit supports all popular image formats that cover 99.99% of the use case. On the settings page, you can further configure if you want to allow or disallow a particular file type to be loaded via ImageKit.
 
 == Screenshots ==
 
@@ -68,6 +80,4 @@ First version
 == Upgrade notice ==
 
 First version
-
-== Arbitrary section 1 ==
 
