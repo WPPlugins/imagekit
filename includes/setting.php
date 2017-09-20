@@ -2,7 +2,7 @@
 function imagekit_render_imagekit_setting_page() {
 	global $imagekit_options;
 
-	$imagekit_options["file_type"] = $imagekit_options["file_type"] ? $imagekit_options["file_type"] : "*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.ico";
+	$imagekit_options["file_type"] = $imagekit_options["file_type"] ? $imagekit_options["file_type"] : "*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.ico;*.webp";
 	$imagekit_options["custom_files"] = $imagekit_options["custom_files"] ? $imagekit_options["custom_files"] : "favicon.ico\ncustom-directory";
 	$imagekit_options["reject_files"] = $imagekit_options["reject_files"] ? $imagekit_options["reject_files"] : "wp-content/uploads/wpcf7_captcha/*\nwp-content/uploads/imagerotator.swf\ncustom-directory*.mp4";
 

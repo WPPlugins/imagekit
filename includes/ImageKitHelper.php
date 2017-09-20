@@ -331,13 +331,14 @@ class ImageKitHelper {
 	 * for a number of times CDN calls it
 	 */
 	static public function wp_upload_dir() {
-		static $values_by_blog = array();
+		return wp_upload_dir();
+		// static $values_by_blog = array();
 
-		$blog_id = ImageKitHelper::blog_id();
-		if ( !isset( $values_by_blog[$blog_id] ) )
-			$values_by_blog[$blog_id] = wp_upload_dir();
+		// $blog_id = ImageKitHelper::blog_id();
+		// if ( !isset( $values_by_blog[$blog_id] ) )
+		// 	$values_by_blog[$blog_id] = wp_upload_dir();
 
-		return $values_by_blog[$blog_id];
+		// return $values_by_blog[$blog_id];
 	}
 
 	/**
