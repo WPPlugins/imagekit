@@ -34,9 +34,9 @@ class ImageKitReWriter {
 		$this->cdn_url = $this->ensure_valid_url($cdn_url);
 		
 		// default values for all options
-		$imagekit_options["file_type"] = $imagekit_options["file_type"] ? $imagekit_options["file_type"] : "*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.ico;*.webp";
-		$imagekit_options["custom_files"] = $imagekit_options["custom_files"] ? $imagekit_options["custom_files"] : "favicon.ico\ncustom-directory";
-		$imagekit_options["reject_files"] = $imagekit_options["reject_files"] ? $imagekit_options["reject_files"] : "wp-content/uploads/wpcf7_captcha/*\nwp-content/uploads/imagerotator.swf\ncustom-directory*.mp4";
+		$imagekit_options["file_type"] = !empty($imagekit_options["file_type"]) ? $imagekit_options["file_type"] : "*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.ico;*.webp";
+		$imagekit_options["custom_files"] = !empty($imagekit_options["custom_files"]) ? $imagekit_options["custom_files"] : "favicon.ico\ncustom-directory";
+		$imagekit_options["reject_files"] = !empty($imagekit_options["reject_files"]) ? $imagekit_options["reject_files"] : "wp-content/uploads/wpcf7_captcha/*\nwp-content/uploads/imagerotator.swf\ncustom-directory*.mp4";
 
 		$this->imagekit_options = $imagekit_options;
 	}
