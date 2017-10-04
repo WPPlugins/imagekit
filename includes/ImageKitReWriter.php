@@ -31,7 +31,7 @@ class ImageKitReWriter {
 	public function __construct( $cdn_url, $site_url, $imagekit_options ) {
 		// Store cdn url & site url in property
 		$this->site_url = $site_url;
-		$this->cdn_url = $this->ensure_valid_url($cdn_url);
+		$this->cdn_url = $cdn_url;
 		
 		// default values for all options
 		$imagekit_options["file_type"] = !empty($imagekit_options["file_type"]) ? $imagekit_options["file_type"] : "*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.ico;*.webp";
@@ -39,20 +39,6 @@ class ImageKitReWriter {
 		$imagekit_options["reject_files"] = !empty($imagekit_options["reject_files"]) ? $imagekit_options["reject_files"] : "wp-content/uploads/wpcf7_captcha/*\nwp-content/uploads/imagerotator.swf\ncustom-directory*.mp4";
 
 		$this->imagekit_options = $imagekit_options;
-	}
-
-	protected function ensure_valid_url($url) {
-		$slash = strpos($url, '//') == 0 ? '//' : '';
-		if($slash)
-			$url = substr($url, 2);
-		$urlp = parse_url($url);
-		$pref = array_key_exists('scheme', $urlp) ? $urlp['scheme'].'://' : $slash;
-		if(!$slash && strpos($pref, 'http') !== 0)
-			$pref = 'http://';
-		$result = $urlp['host'] ? $pref . $urlp['host'] . $urlp['path'] : '';
-		if($result)
-			return substr($result, -1) == "/" ? $result: $result.'/';
-		return NULL;
 	}
 
 	protected function exclude_asset($path) {

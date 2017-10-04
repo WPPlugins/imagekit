@@ -4,7 +4,7 @@ Donate link:
 Tags: images,image management, image manipulation, image optimization, image optimisation,imagekit, wepb,photo, photos, picture, pictures, thumbnail, thumbnails, upload, batch, cdn, content delivery network
 Requires at least: 3.3
 Tested up to: 4.7.2
-Stable tag: 2.0.5
+Stable tag: 2.0.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,10 @@ Yes, you need to create an account on https://imagekit.io first to use this plug
 
 No, this plugin automatically takes care of that.
 
+= Does this plugin support custom CNAME? =
+
+Yes, you can email developer@imagekit.io to configure custom CNAME for your account and then specify that in the plugin setting page.
+
 = Can I configure this plugin to use ImageKit for custom upload directories? =
 
 Yes, you can specify any number of custom directory locations on plugin settings page
@@ -75,7 +79,8 @@ ImageKit supports all popular image formats that cover 99.99% of the use case. O
 
 == Changelog ==
 
-First version
+2.0.6
+Added CNAME support
 
 == Upgrade notice ==
 

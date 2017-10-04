@@ -4,7 +4,7 @@ Plugin Name: ImageKit
 Description: A WordPress plugin to automatically fetch your WordPress images via <a href="https://www.imagekit.io" target="_blank">ImageKit</a> for optimization and super fast delivery. <a href="https://imagekit.io/blog/how-to-optimize-images-on-wordpress-website-using-imagekit/" target="_blank">Learn more</a> from documentation.
 Author: ImageKit
 Author URI: https://imagekit.io
-Version: 2.0.5
+Version: 2.0.6
 */
 
 // Variables
@@ -34,6 +34,15 @@ add_action( 'template_redirect', function() {
 
 	// get url of cdn & site
 	$cdn_url = "https://ik.imagekit.io/".$imagekitId;
+	if(!empty($imagekit_options["cname"])) {
+		$cdn_url = $imagekit_options["cname"];
+	}
+	
+	$cdn_url = ensure_valid_url($cdn_url);
+	if(empty($cdn_url)){
+		return;
+	}
+
 	$site_url = get_home_url();
 
 	// instantiate class
@@ -56,6 +65,20 @@ function imagekit_plugin_admin_links($links, $file) {
 		array_unshift($links, $settings_link);
 	}
 	return $links;
+}
+
+function ensure_valid_url($url) {
+	$slash = strpos($url, '//') == 0 ? '//' : '';
+	if($slash)
+		$url = substr($url, 2);
+	$urlp = parse_url($url);
+	$pref = array_key_exists('scheme', $urlp) ? $urlp['scheme'].'://' : $slash;
+	if(!$slash && strpos($pref, 'http') !== 0)
+		$pref = 'http://';
+	$result = $urlp['host'] ? $pref . $urlp['host'] . $urlp['path'] : '';
+	if($result)
+		return substr($result, -1) == "/" ? $result: $result.'/';
+	return NULL;
 }
 
 add_filter('plugin_action_links', 'imagekit_plugin_admin_links', 10, 2);

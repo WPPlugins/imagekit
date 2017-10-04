@@ -2,6 +2,7 @@
 function imagekit_render_imagekit_setting_page() {
 	global $imagekit_options;
 
+	$imagekit_options["cname"] = !empty($imagekit_options["cname"]) ? $imagekit_options["cname"] : "";
 	$imagekit_options["file_type"] = !empty($imagekit_options["file_type"]) ? $imagekit_options["file_type"] : "*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.ico;*.webp";
 	$imagekit_options["custom_files"] = !empty($imagekit_options["custom_files"]) ? $imagekit_options["custom_files"] : "favicon.ico\ncustom-directory";
 	$imagekit_options["reject_files"] = !empty($imagekit_options["reject_files"]) ? $imagekit_options["reject_files"] : "wp-content/uploads/wpcf7_captcha/*\nwp-content/uploads/imagerotator.swf\ncustom-directory*.mp4";
@@ -32,7 +33,7 @@ function imagekit_render_imagekit_setting_page() {
 			</ul>
 		</li>
 		<li>
-			Now enter your ImageKit Id in below field.
+			Now enter your ImageKit Id and other fields in the below form.
 		</li>
 	</ol>
 
@@ -49,6 +50,16 @@ function imagekit_render_imagekit_setting_page() {
 					  value="<?php echo isset($imagekit_options['imagekit_id']) ? $imagekit_options['imagekit_id'] : ''; ?>" 
 					  style="width:270px" />
 					  <p class="help-text">Enter the Imagekit Id used during registration in step 1</p>
+					</td>
+				</tr>
+				<tr>
+					<th style="width: 100px;"><label class="description" for="imagekit_settings[cname]"><?php _e('Custom CNAME', 'imagekit_domain'); ?></th>
+					<td>
+					  <input id="imagekit_settings[cname]" type="text" 
+					  name="imagekit_settings[cname]" 
+					  value="<?php echo isset($imagekit_options['cname']) ? $imagekit_options['cname'] : ''; ?>" 
+					  style="width:270px" />
+					  <p class="help-text">Only fill if you have custom CNAME configured in your ImageKit account e.g. https://images.yourwebsite.com otherwise leave it blank.</p>
 					</td>
 				</tr>
 				<tr>
