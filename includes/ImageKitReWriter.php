@@ -115,7 +115,8 @@ class ImageKitReWriter {
 		$final_url = "";
 
 		$img = $this->extract_img_details($path)[0];
-		if($img) {
+		// stop using ImageKit transformation due to file names like backpain-360x124.jpg where backpain.jpg does't exist
+		if(false) {
 			$transformation = array();
 			if($img['w']) array_push($transformation, 'w-'.$img['w']);
 			if($img['h']) array_push($transformation, 'h-'.$img['h']);
