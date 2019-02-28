@@ -7,35 +7,28 @@ function imagekit_render_imagekit_setting_page() {
 	$imagekit_options["custom_files"] = !empty($imagekit_options["custom_files"]) ? $imagekit_options["custom_files"] : "favicon.ico\ncustom-directory";
 	$imagekit_options["reject_files"] = !empty($imagekit_options["reject_files"]) ? $imagekit_options["reject_files"] : "wp-content/uploads/wpcf7_captcha/*\nwp-content/uploads/imagerotator.swf\ncustom-directory*.mp4";
 
+	if(empty($imagekit_options["imagekit_url_endpoint"])) {
+		if(empty($imagekit_options['imagekit_id']) && empty($imagekit_options['cname'])) {
+			$imagekit_options["imagekit_url_endpoint"] = "";
+		} else if(!empty($imagekit_options['cname'])) {
+			$imagekit_options["imagekit_url_endpoint"] = $imagekit_options['cname'];
+		} else if(!empty($imagekit_options['imagekit_id'])) {
+			$imagekit_options["imagekit_url_endpoint"] = "https://ik.imagekit.io/".$imagekit_options['imagekit_id'];
+		}
+	}
+
 	ob_start();
 
 	wp_enqueue_style('xyz', plugins_url('imagekit') . '/includes/main.css');
 ?>
 	<div class="wrap imagekit-setting-page">
 		<div class="title">Steps to configure ImageKit.io</div>
-	
-	<ol>
-		<li>
-			If you haven't yet created account on ImageKit, then first step is to 
+		<div style="margin:20px 0;">
+			If you haven't yet an created account on ImageKit, then the first step is to 
 			<a href="https://imagekit.io/registration" target="_blank">register</a>.
-			During registration choose a unique ImageKit Id which will be later used to access your images.
-		</li>
-		<li>
-			After log in. Visit <a href="https://imagekit.io/dashboard#/sources-pattern" target="_blank">dashboard</a>.
-		</li>
-		<li>
-			Click "Add new source" button. And fill the form fields like below:
-			<ul class="bullets-ul">
-				<li> Type : Choose <strong>Web Folder</strong> </li>
-				<li> Name : Anything you want</li>
-				<li> Base URL : Enter your wordpress site URL - <strong><?php echo get_site_url() ?></strong></li>
-				<li> Click save </li>
-			</ul>
-		</li>
-		<li>
-			Now enter your ImageKit Id and other fields in the below form.
-		</li>
-	</ol>
+			
+			After sign-up, check out <a href="https://help.imagekit.io/integrating-imagekit/quick-integration/integrate-imagekit-on-wordpress-website" target="_blank">WordPress integration guide</a>.
+		</div>
 
 		<form method="post" action="options.php">
 			<?php settings_fields('imagekit_settings_group'); ?>
@@ -43,27 +36,17 @@ function imagekit_render_imagekit_setting_page() {
 			<table class="form-table">
 
 				<tr>
-					<th style="width: 100px;"><label class="description" for="imagekit_settings[imagekit_id]"><?php _e('ImageKit Id', 'imagekit_domain'); ?></th>
+					<th style="width: 240px;"><label class="description" for="imagekit_settings[imagekit_url_endpoint]"><?php _e('ImageKit URL endpoint (or CNAME)', 'imagekit_domain'); ?></th>
 					<td>
-					  <input id="imagekit_settings[imagekit_id]" type="text" 
-					  name="imagekit_settings[imagekit_id]" 
-					  value="<?php echo isset($imagekit_options['imagekit_id']) ? $imagekit_options['imagekit_id'] : ''; ?>" 
+					  <input id="imagekit_settings[imagekit_url_endpoint]" type="text" 
+					  name="imagekit_settings[imagekit_url_endpoint]" 
+					  value="<?php echo isset($imagekit_options['imagekit_url_endpoint']) ? $imagekit_options['imagekit_url_endpoint'] : ''; ?>" 
 					  style="width:270px" />
-					  <p class="help-text">Enter the Imagekit Id used during registration in step 1</p>
+					  <p class="help-text">Copy paste the the ImageKit URL endpoint (or CNAME) from ImageKit <a href="https://imagekit.io/dashboard#integration" target="_blank">dashboard<a>. <a href="https://help.imagekit.io/integrating-imagekit/definitions-and-understanding-url-structure/image-origins-url-endpoints" target="_blank">Learn more</a></p>
 					</td>
 				</tr>
 				<tr>
-					<th style="width: 100px;"><label class="description" for="imagekit_settings[cname]"><?php _e('Custom CNAME', 'imagekit_domain'); ?></th>
-					<td>
-					  <input id="imagekit_settings[cname]" type="text" 
-					  name="imagekit_settings[cname]" 
-					  value="<?php echo isset($imagekit_options['cname']) ? $imagekit_options['cname'] : ''; ?>" 
-					  style="width:270px" />
-					  <p class="help-text">Only fill if you have custom CNAME configured in your ImageKit account e.g. https://images.yourwebsite.com otherwise leave it blank.</p>
-					</td>
-				</tr>
-				<tr>
-					<th style="width: 100px;"><label class="description" for="imagekit_settings[file_type]"><?php _e('File types', 'imagekit_domain'); ?></th>
+					<th style="width: 240px;"><label class="description" for="imagekit_settings[file_type]"><?php _e('File types', 'imagekit_domain'); ?></th>
 					<td>
 					  <input id="imagekit_settings[file_type]" type="text" 
 					  name="imagekit_settings[file_type]" 
@@ -73,7 +56,7 @@ function imagekit_render_imagekit_setting_page() {
 					</td>
 				</tr>
 				<tr>
-					<th style="width: 100px;"><label class="description" for="imagekit_settings[custom_files]"><?php _e('Custom files', 'imagekit_domain'); ?></th>
+					<th style="width: 240px;"><label class="description" for="imagekit_settings[custom_files]"><?php _e('Custom files', 'imagekit_domain'); ?></th>
 					<td>
 						<textarea id="imagekit_settings[custom_files]" name="imagekit_settings[custom_files]"
 							cols="40"
@@ -82,7 +65,7 @@ function imagekit_render_imagekit_setting_page() {
 					</td>
 				</tr>
 				<tr>
-					<th style="width: 100px;"><label class="description" for="imagekit_settings[reject_files]"><?php _e('Rejected files', 'imagekit_domain'); ?></th>
+					<th style="width: 240px;"><label class="description" for="imagekit_settings[reject_files]"><?php _e('Rejected files', 'imagekit_domain'); ?></th>
 					<td>
 						<textarea id="imagekit_settings[reject_files]" name="imagekit_settings[reject_files]"
 							cols="40"
@@ -98,8 +81,8 @@ function imagekit_render_imagekit_setting_page() {
 	</div>
 
 	<p>
-		Now all your existing and new images will be fetched from ImageKit.io.
-		<a href="https://docs.imagekit.io" target="_blank">Learn more</a> about it from documentation.
+		Once you save settings, this plugin will load all post images via ImageKit. Learn more about ImageKit from the
+		 <a href="https://help.imagekit.io" target="_blank">help center</a> and <a href="https://docs.imagekit.io" target="_blank">API docs</a>.
 	</p>
 
 <?php

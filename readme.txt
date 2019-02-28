@@ -3,8 +3,8 @@ Contributors: imagekit
 Donate link: 
 Tags: images,image management, image manipulation, image optimization, image optimisation,imagekit, wepb,photo, photos, picture, pictures, thumbnail, thumbnails, upload, batch, cdn, content delivery network
 Requires at least: 3.3
-Tested up to: 4.7.2
-Stable tag: 2.0.7
+Tested up to: 5.1
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,26 +36,30 @@ You just need to [Create an account](https://imagekit.io/registration) on ImageK
 * [Main website](https://imagekit.io)
 * [Website analyzer](https://imagekit.io/website-analyzer)
 * [Features](https://imagekit.io/features)
-* [Developer documentation](https://imagekit.io/blog)
+* [Help center](https://help.imagekit.io)
+* [Developer documentation](https://docs.imagekit.io)
+* [Blog](https://imagekit.io/blog)
 
 = Support =
 
 * Support Email: [developer@imagekit.io](developer@imagekit.io)
 
 
-
-
 == Installation ==
 
 1. Upload the plugin files to the `/wp-content/plugins/plugin-name` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress
-3. Use the Settings->ImageKit setting screen to configure the plugin
+3. Use the Settings->ImageKit setting screen to configure the plugin. Check out [WordPress integration guide](https://help.imagekit.io/integrating-imagekit/quick-integration/integrate-imagekit-on-wordpress-website)
 
 == Frequently asked questions ==
 
 = Do I have to register on ImageKit.io to use this module? =
 
-Yes, you need to create an account on https://imagekit.io first to use this plugin.
+Yes, you need to [create an account](https://imagekit.io/registration) on https://imagekit.io first to use this plugin.
+
+= How does this plugin works? =
+
+This plugin changes the HTML content of the post to replace base URL with ImageKit endpoint so that images are loaded via ImageKit.
 
 = Do I have to manually change the old posts to optimize their images? =
 
@@ -85,7 +89,10 @@ Added CNAME support
 2.0.7
 Stopped transforming image urls to use ImageKit's resizing transformations.
 
+3.0.0
+Added and updated documentation links. Simplified the integration steps.
+
 == Upgrade notice ==
 
-First version
+Updated integration steps and documentation links.
 
