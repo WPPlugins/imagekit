@@ -4,7 +4,7 @@ Donate link:
 Tags: images,image management, image manipulation, image optimization, image optimisation,imagekit, wepb,photo, photos, picture, pictures, thumbnail, thumbnails, upload, batch, cdn, content delivery network
 Requires at least: 3.3
 Tested up to: 5.1
-Stable tag: 3.0.1
+Stable tag: 3.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,9 @@ Added and updated documentation links. Simplified the integration steps.
 
 3.0.1
 A bug fix for checking value of imagekit_id
+
+3.0.2
+Bug fix
 
 == Upgrade notice ==
 
