@@ -4,7 +4,7 @@ Donate link:
 Tags: images,image management, image manipulation, image optimization, image optimisation,imagekit, wepb,photo, photos, picture, pictures, thumbnail, thumbnails, upload, batch, cdn, content delivery network
 Requires at least: 3.3
 Tested up to: 5.1
-Stable tag: 3.0.2
+Stable tag: 3.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,6 +15,55 @@ Faster & lighter experience for your users. Deliver optimized images on all plat
 Images make up a critical part of all websites and mobile applications these days. They are the centerpieces of a great product and user experience. Managing your images and delivering the perfect image, tailored and optimized for your user’s device is, therefore, more critical than it has ever been. However, this takes up a lot of development and maintenance time that could have otherwise been used in building your core product. This is where ImageKit can excel.
 
 This plugin will **automatically update all the image URLs in your post** so that images are fetched from ImageKit for optimization and faster delivery instead of your web server.
+
+== Plugin capabilities ==
+
+<table>
+    <tr>
+        <th>Feature</th>
+        <th>Available</th>
+    </tr>
+    <tr>
+        <td>
+            Serve images in next-gen formats
+            <br>(automatic image format conversion)
+        </td>
+        <td>
+            <strong>Yes</strong><br>
+            All new and old images in existing posts are automatically delivered in the right image format including WebP using ImageKit.io.
+        </td>
+    </tr>
+    <tr>
+        <td>
+            Automatic image optimization
+            <br>(metadata removal and quality optimization)
+        </td>
+        <td>
+            <strong>Yes</strong><br>
+            All new and old images in existing posts are automatically optimized during delivery using ImageKit.io. Original images are not modified.
+        </td>
+    </tr>
+    <tr>
+        <td>
+            Automatic image resizing
+            <br>(Resizing image as per layout)
+        </td>
+        <td>
+            <strong>No</strong><br>
+            WordPress 4.4 has <a href="https://make.wordpress.org/core/2015/11/10/responsive-images-in-wordpress-4-4/" target="_blank">added native support for responsive image</a>. <a href="https://viastudio.com/optimizing-your-theme-for-wordpress-4-4s-responsive-images/" target="_blank">Learn more</a> to make your themes image responsive.
+        </td>
+    </tr>
+    <tr>
+        <td>
+            Lazy loading images
+        </td>
+        <td>
+            <strong>No</strong><br>
+            You can use a plugin like <a href="https://wordpress.org/plugins/a3-lazy-load/" target="_blank">a3 Lazy Load</a> to lazy load images.
+        </td>
+    </tr>
+</table>
+
 
 = Gets the best out of all your images in less than 10 minutes =
 
@@ -61,6 +110,10 @@ Yes, you need to [create an account](https://imagekit.io/registration) on https:
 
 This plugin changes the HTML content of the post to replace base URL with ImageKit endpoint so that images are loaded via ImageKit.
 
+= I installed the plugin but Google pagespeed insights is still showing image related warnings =
+
+This plugin automatically optimize the images and serve them in next-gen format including WebP. However, this plugin does not automatically resize the images as per the layout. WordPress 4.4 has [added native support for responsive image](https://make.wordpress.org/core/2015/11/10/responsive-images-in-wordpress-4-4/).[Learn more](https://viastudio.com/optimizing-your-theme-for-wordpress-4-4s-responsive-images/) to make your themes image responsive.
+
 = Do I have to manually change the old posts to optimize their images? =
 
 No, this plugin automatically takes care of that.
@@ -97,6 +150,9 @@ A bug fix for checking value of imagekit_id
 
 3.0.2
 Bug fix
+
+3.0.3
+Updated readme
 
 == Upgrade notice ==
 
