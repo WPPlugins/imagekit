@@ -24,7 +24,7 @@ function imagekit_render_imagekit_setting_page() {
 	<div class="wrap imagekit-setting-page">
 		<div class="title">Steps to configure ImageKit.io</div>
 		<div style="margin:20px 0;">
-			If you haven't yet an created account on ImageKit, then the first step is to 
+			If you haven't created an account with ImageKit.io yet, then the first step is to 
 			<a href="https://imagekit.io/registration" target="_blank">register</a>.
 			
 			After sign-up, check out <a href="https://help.imagekit.io/integrating-imagekit/quick-integration/integrate-imagekit-on-wordpress-website" target="_blank">WordPress integration guide</a>.
