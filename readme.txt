@@ -3,8 +3,8 @@ Contributors: imagekit
 Donate link: 
 Tags: images,image management, image manipulation, image optimization, image optimisation,imagekit, wepb,photo, photos, picture, pictures, thumbnail, thumbnails, upload, batch, cdn, content delivery network
 Requires at least: 3.3
-Tested up to: 5.1
-Stable tag: 3.0.5
+Tested up to: 5.4.2
+Stable tag: 4.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,11 @@ Yes, you can specify any number of custom directory locations on plugin settings
 
 ImageKit supports all popular image formats that cover 99.99% of the use case. On the settings page, you can further configure if you want to allow or disallow a particular file type to be loaded via ImageKit.
 
+= I installed the plugin, but the ImageKit website analyzer is suggesting more optimization. =
+
+This is because image dimensions are not as per the layout. We could have done it using Javascript in the frontend like other plugins, but we do not recommend it. The browser triggers the image load as soon as it sees an image URL in HTML and intentionally delaying this while Javascript calculates the ideal width will ultimately slow down the image load for your users. WordPress 4.4 has [added native support for a responsive image](https://make.wordpress.org/core/2015/11/10/responsive-images-in-wordpress-4-4/). [Learn more](https://viastudio.com/optimizing-your-theme-for-wordpress-4-4s-responsive-images/) to make your themes image responsive.
+
+
 == Screenshots ==
 
 1
@@ -107,6 +112,12 @@ Updated readme
 
 3.0.5
 Modified the Registration message on settings page
+
+4.0.0
+Bug Fixes and Added Lazy Load support
+
+4.0.1
+Bug Fixes and Lazy Load Update
 
 == Upgrade notice ==
 

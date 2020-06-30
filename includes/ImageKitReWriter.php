@@ -80,7 +80,7 @@ class ImageKitReWriter {
 		$data = array();
 		foreach ($matches as $k => $v) {
 			foreach ($v as $ind => $val) {
-				// echo '<h1>'.$val.'</h1>';
+// 				echo '<h1>'.$val.'</h1>';
 				if (!array_key_exists($ind, $data)) {
 					$data[$ind] = array();
 				}
@@ -153,7 +153,7 @@ class ImageKitReWriter {
 		}
 
 		$buffer = $this->replace_placeholders( $buffer );
-
+        
 		return $buffer;
 	} 
 
