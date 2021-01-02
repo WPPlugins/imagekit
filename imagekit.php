@@ -4,7 +4,7 @@ Plugin Name: ImageKit
 Description: A WordPress plugin to automatically fetch your WordPress images via <a href="https://www.imagekit.io" target="_blank">ImageKit</a> for optimization and super fast delivery. <a href="https://imagekit.io/blog/how-to-optimize-images-on-wordpress-website-using-imagekit/" target="_blank">Learn more</a> from documentation.
 Author: ImageKit
 Author URI: https://imagekit.io
-Version: 4.0.1
+Version: 4.1.0
 */
 
 // Variables
@@ -91,16 +91,24 @@ function imagekit_plugin_admin_links($links, $file) {
 }
 
 function ensure_valid_url($url) {
-	$slash = strpos($url, '//') == 0 ? '//' : '';
-	if($slash)
-		$url = substr($url, 2);
-	$urlp = parse_url($url);
-	$pref = array_key_exists('scheme', $urlp) ? $urlp['scheme'].'://' : $slash;
-	if(!$slash && strpos($pref, 'http') !== 0)
-		$pref = 'http://';
-	$result = $urlp['host'] ? $pref . $urlp['host'] . $urlp['path'] : '';
+	
+	$parsed_url = parse_url($url);
+	
+	$scheme   = isset($parsed_url['scheme']) ? $parsed_url['scheme'] . '://' : '//';
+	$host     = isset($parsed_url['host']) ? $parsed_url['host'] : '';
+	$port     = isset($parsed_url['port']) ? ':' . $parsed_url['port'] : '';
+	$user     = isset($parsed_url['user']) ? $parsed_url['user'] : '';
+	$pass     = isset($parsed_url['pass']) ? ':' . $parsed_url['pass']  : '';
+	$pass     = ($user || $pass) ? "$pass@" : '';
+	$path     = isset($parsed_url['path']) ? $parsed_url['path'] : '';
+	$query    = isset($parsed_url['query']) ? '?' . $parsed_url['query'] : '';
+	$fragment = isset($parsed_url['fragment']) ? '#' . $parsed_url['fragment'] : '';
+	
+	$result = "$scheme$user$pass$host$port$path$query$fragment";
+
 	if($result)
 		return substr($result, -1) == "/" ? $result: $result.'/';
+	
 	return NULL;
 }
 

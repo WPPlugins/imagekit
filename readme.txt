@@ -3,8 +3,8 @@ Contributors: imagekit
 Donate link: 
 Tags: images,image management, image manipulation, image optimization, image optimisation,imagekit, wepb,photo, photos, picture, pictures, thumbnail, thumbnails, upload, batch, cdn, content delivery network
 Requires at least: 3.3
-Tested up to: 5.4.2
-Stable tag: 4.0.1
+Tested up to: 5.6
+Stable tag: 4.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,9 @@ Bug Fixes and Added Lazy Load support
 
 4.0.1
 Bug Fixes and Lazy Load Update
+
+4.1.0
+Bug Fixes. Tested for PHP 8 and Wordpress 5.6
 
 == Upgrade notice ==
 

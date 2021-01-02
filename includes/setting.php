@@ -169,45 +169,56 @@ function imagekit_render_imagekit_setting_page() {
 							<fieldset class="ik-form-fieldset">
 								<label class="ik-form-label"><span class="ik-form-label-wide"><?php _e('Lazy Load Images', 'imagekit_domain');; ?></span></label>
 								<p>Lazy loading images will improve your site’s speed and create a smoother viewing experience. Images will load as visitors scroll down the screen, instead of all at once.</p>
+								<?php 
+									$wp_version = (float) get_bloginfo( 'version' );
+									if (5.5 <= $wp_version):
+								?>
+									<p>With the release of Version 5.5 of Wordpress Core, <a href="https://wordpress.org/support/wordpress-version/version-5-5/#speed" target="_blank">Lazy-Loading of images</a> has been introduced as a core feature and is enabled by default.</p>
 
-								<p>For lazy loading, we recommend the <a href="https://wordpress.org/plugins/wp-lazy-loading" target="_blank">Lazy Loading Feature Plugin
-</a> developed by the WordPress Core Team. This feature is expected to be built into WordPress core with the release of version 5.5.</p>
-								<?php if ( !is_wp_error( $api ) ): 
-									$main_plugin_file = get_plugin_file($plugin);?>
-								<div class="plugin">
-								  <div class="plugin-wrap">
-									  <img src="<?php echo $api->icons['default']; ?>" alt="">
-								   <h2><?php echo $api->name; ?></h2>
-								   <p><?php echo $api->short_description; ?></p>
+									<?php if ( !is_wp_error( $api ) ): $main_plugin_file = get_plugin_file($plugin);?>
+										<?php if (check_file_extension($main_plugin_file)): ?>
+											<p>We have detected that you are using the <a href="https://wordpress.org/plugins/wp-lazy-loading" target="_blank">Lazy Loading Feature Plugin</a>, you can proceed uninstall it, since it is no longer required.</p>
+										   <?php endif; ?>
+										<?php endif; ?>
+								<?php else: ?>
+									<p>For lazy loading, we recommend the <a href="https://wordpress.org/plugins/wp-lazy-loading" target="_blank">Lazy Loading Feature Plugin</a> developed by the WordPress Core Team. This feature has been built into WordPress core since version 5.5 (<a href="https://wordpress.org/support/wordpress-version/version-5-5/#speed" target="_blank">Read More</a>). </p>
 
-								   <p class="plugin-author"><?php _e('By', 'imagekit_domain'); ?> <?php echo $api->author; ?></p>
-								   </div>
-								   <ul class="activation-row">
-								   <?php if (check_file_extension($main_plugin_file)): ?>
-										<?php if(is_plugin_active($main_plugin_file)): ?>
-										   <li>
-											   <a class="button disabled">Activated</a>
-										   </li>
+									<?php if ( !is_wp_error( $api ) ): $main_plugin_file = get_plugin_file($plugin);?>
+									<div class="plugin">
+									  <div class="plugin-wrap">
+										  <img src="<?php echo $api->icons['default']; ?>" alt="">
+									   <h2><?php echo $api->name; ?></h2>
+									   <p><?php echo $api->short_description; ?></p>
+
+									   <p class="plugin-author"><?php _e('By', 'imagekit_domain'); ?> <?php echo $api->author; ?></p>
+									   </div>
+									   <ul class="activation-row">
+									   <?php if (check_file_extension($main_plugin_file)): ?>
+											<?php if(is_plugin_active($main_plugin_file)): ?>
+											   <li>
+												   <a class="button disabled">Activated</a>
+											   </li>
+										   <?php else: ?>
+												<li>
+												   <a class="activate button button-primary" href="plugins.php?action=activate&amp;plugin=<?php echo $main_plugin_file ?>&amp;_wpnonce=<?php echo wp_create_nonce('activate-plugin_'. $main_plugin_file) ?>" target="_parent">Activate Plugin</a>
+											   </li>
+										   <?php endif; ?>
 									   <?php else: ?>
-									   		<li>
-											   <a class="activate button button-primary" href="plugins.php?action=activate&amp;plugin=<?php echo $main_plugin_file ?>&amp;_wpnonce=<?php echo wp_create_nonce('activate-plugin_'. $main_plugin_file) ?>" target="_parent">Activate Plugin</a>
-										   </li>
+									   <li>
+										  <a class="install button"
+											href="<?php echo get_admin_url(); ?>/update.php?action=install-plugin&amp;plugin=<?php echo $api->slug; ?>&amp;_wpnonce=<?php echo wp_create_nonce('install-plugin_'. $api->slug) ?>">
+											Install Now
+										  </a>
+									   </li>
 									   <?php endif; ?>
-								   <?php else: ?>
-								   <li>
-									  <a class="install button"
-										href="<?php echo get_admin_url(); ?>/update.php?action=install-plugin&amp;plugin=<?php echo $api->slug; ?>&amp;_wpnonce=<?php echo wp_create_nonce('install-plugin_'. $api->slug) ?>">
-										Install Now
-									  </a>
-								   </li>
-								   <?php endif; ?>
-								   <li>
-									  <a href="https://wordpress.org/plugins/<?php echo $api->slug; ?>/" target="_blank">
-										 <?php _e('More Details', 'imagekit_domain'); ?>
-									  </a>
-								   </li>
-								</ul>
-							   </div>
+									   <li>
+										  <a href="https://wordpress.org/plugins/<?php echo $api->slug; ?>/" target="_blank">
+											 <?php _e('More Details', 'imagekit_domain'); ?>
+										  </a>
+									   </li>
+									</ul>
+								   </div>
+									<?php endif; ?>
 								<?php endif; ?>
 							 </fieldset>
 						  </div>
