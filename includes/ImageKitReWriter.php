@@ -1,360 +1,304 @@
 <?php
-
 class ImageKitReWriter {
-	/**
-	 * @var string
-	 */
-	private $cdn_url = '';
+  /**
+   * @var string
+   */
+  private $cdn_url = '';
 
-	private $_regexps = array();
-	private $_placeholders = array();
-	private $_config;
-	private $_replaced_urls;
-	private $imagekit_options;
+  private $_regexps = array();
+  private $_placeholders = array();
+  private $imagekit_options;
 
-	/**
-	 * @var array
-	 */
-	private $excludes = array(".js",".css");
+  /**
+   * @var string
+   */
+  private $site_url = '';
 
-	/**
-	 * @var string
-	 */
-	private $site_url = '';
+  /**
+   * Constructor
+   *
+   * @param string $cdn_url
+   * @param string $site_url
+   */
+  public function __construct($cdn_url, $site_url, $imagekit_options) {
+    // Store cdn url & site url in property
+    $this->site_url = $site_url;
+    $this->cdn_url = $cdn_url;
 
-	/**
-	 * Constructor
-	 *
-	 * @param string $cdn_url
-	 * @param string $site_url
-	 */
-	public function __construct( $cdn_url, $site_url, $imagekit_options ) {
-		// Store cdn url & site url in property
-		$this->site_url = $site_url;
-		$this->cdn_url = $cdn_url;
-		
-		// default values for all options
-		$imagekit_options["file_type"] = !empty($imagekit_options["file_type"]) ? $imagekit_options["file_type"] : "*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.ico;*.webp";
-		$imagekit_options["custom_files"] = !empty($imagekit_options["custom_files"]) ? $imagekit_options["custom_files"] : "favicon.ico\ncustom-directory";
-		$imagekit_options["reject_files"] = !empty($imagekit_options["reject_files"]) ? $imagekit_options["reject_files"] : "wp-content/uploads/wpcf7_captcha/*\nwp-content/uploads/imagerotator.swf\ncustom-directory*.mp4";
+    // default values for all options
+    $imagekit_options["file_type"] = !empty($imagekit_options["file_type"]) ? $imagekit_options["file_type"] : "*.gif;*.png;*.jpg;*.jpeg;*.bmp;*.ico;*.webp";
+    $imagekit_options["custom_files"] = !empty($imagekit_options["custom_files"]) ? $imagekit_options["custom_files"] : "favicon.ico\ncustom-directory";
+    $imagekit_options["reject_files"] = !empty($imagekit_options["reject_files"]) ? $imagekit_options["reject_files"] : "wp-content/uploads/wpcf7_captcha/*\nwp-content/uploads/imagerotator.swf\ncustom-directory*.mp4";
 
-		$this->imagekit_options = $imagekit_options;
-	}
+    $this->imagekit_options = $imagekit_options;
+    ImageKitHelper::log_debug("Rewriter Options", array(
+      "site_url" => $site_url,
+      "cdn_url" => $cdn_url,
+      "options" => $imagekit_options
+    ));
+  }
 
-	protected function exclude_asset($path) {
-		$reject_files = explode(PHP_EOL,$this->imagekit_options['reject_files']);
+  protected function exclude_asset($path) {
+    $reject_files = explode(PHP_EOL, $this->imagekit_options['reject_files']);
 
-		foreach ( $reject_files as $reject_file ) {
-			if ( $reject_file != '' ) {
-				$reject_file = ImageKitHelper::replace_folder_placeholders( $reject_file );
+    foreach ($reject_files as $reject_file) {
+      if ($reject_file != '') {
+        $reject_file = ImageKitHelper::replace_folder_placeholders($reject_file);
 
-				$reject_file = ImageKitHelper::normalize_file( $reject_file );
+        $reject_file = ImageKitHelper::normalize_file($reject_file);
 
-				$reject_file_regexp = '~^('
-					. ImageKitHelper::get_regexp_by_mask( $reject_file ) . ')~i';
+        $reject_file_regexp = '~^(' . ImageKitHelper::get_regexp_by_mask($reject_file) . ')~i';
 
-				if ( preg_match( $reject_file_regexp, $path ) ) {
-					return true;
-				}
-			}
-		}
+        if (preg_match($reject_file_regexp, $path)) {
+          return true;
+        }
+      }
+    }
 
-		return false;
-	}
+    return false;
+  }
 
-	protected function get_dir_scope() {
-		$input = explode(',', $this->dirs);
+  protected function get_dir_scope() {
+    $input = explode(',', $this->dirs);
 
-        // default
-		if ($this->dirs == '' || count($input) < 1) {
-			return 'wp\-content|wp\-includes';
-		}
+    // default
+    if ($this->dirs == '' || count($input) < 1) {
+      return 'wp\-content|wp\-includes';
+    }
 
-		return implode('|', array_map('quotemeta', array_map('trim', $input)));
-	}
+    return implode('|', array_map('quotemeta', array_map('trim', $input)));
+  }
 
-	protected function extract_img_details($content) {
-		preg_match_all('/(.*)-([0-9]+)x([0-9]+)\.([^"\']+)/', $content, $matches);
+  protected function extract_img_details($content) {
+    preg_match_all('/(.*)-([0-9]+)x([0-9]+)\.([^"\']+)/', $content, $matches);
 
-		$lookup = array("raw", "urlWithoutHostAndParam", 'w', 'h', 'type');
-		$data = array();
-		foreach ($matches as $k => $v) {
-			foreach ($v as $ind => $val) {
-// 				echo '<h1>'.$val.'</h1>';
-				if (!array_key_exists($ind, $data)) {
-					$data[$ind] = array();
-				}
+    $lookup = array(
+      "raw",
+      "urlWithoutHostAndParam",
+      'w',
+      'h',
+      'type'
+    );
+    $data = array();
+    foreach ($matches as $k => $v) {
+      foreach ($v as $ind => $val) {
+        // 				echo '<h1>'.$val.'</h1>';
+        if (!array_key_exists($ind, $data)) {
+          $data[$ind] = array();
+        }
 
-				$key = $lookup[$k];
-				if ($key === 'type') {
-					if (strpos($val, '?') !== false) {
-						$parts = explode('?', $val);
-						$data[$ind]['type'] = $parts[0];
-						$data[$ind]['extra'] = $parts[1];
-					} else {
-						$data[$ind]['type'] = $val;
-						$data[$ind]['extra'] = '';
-					}
-				} else {
-					$data[$ind][$key] = $val;
-				}
-			}
-		}
+        $key = $lookup[$k];
+        if ($key === 'type') {
+          if (strpos($val, '?') !== false) {
+            $parts = explode('?', $val);
+            $data[$ind]['type'] = $parts[0];
+            $data[$ind]['extra'] = $parts[1];
+          }
+          else {
+            $data[$ind]['type'] = $val;
+            $data[$ind]['extra'] = '';
+          }
+        }
+        else {
+          $data[$ind][$key] = $val;
+        }
+      }
+    }
 
-		return $data;
-	}
+    return $data;
+  }
 
-	protected function rewrite_url($matches) {
-		list( $match, $quote, $url, , , , $path ) = $matches;
-		$path = ltrim( $path, '/' );
-		
-		if ($this->exclude_asset($path)) {
-			return $quote . $url;
-		}
-		$site_url = $this->site_url;
-		$final_url = "";
+  protected function rewrite_url($matches) {
+    list($match, $quote, $url, , , , $path) = $matches;
+    $path = ltrim($path, '/');
 
-		// $img = $this->extract_img_details($path)[0];
-		// stop using ImageKit transformation due to file names like backpain-360x124.jpg where backpain.jpg does't exist
-		if(false) {
-			$transformation = array();
-			if($img['w']) array_push($transformation, 'w-'.$img['w']);
-			if($img['h']) array_push($transformation, 'h-'.$img['h']);
-			$transformationExist = strpos($img['urlWithoutHostAndParam'], 'tr');
+    if ($this->exclude_asset($path)) {
+      ImageKitHelper::log_debug("Exluded Rewriting", $path);
+      return $quote . $url;
+    }
+    $site_url = $this->site_url;
+    $final_url = "";
 
-			if($transformationExist === false) {
-				$transformationString = "tr:" . implode(',', $transformation) . "/";
-			} else {
-				$transformationString = "";
-			}
+    // $img = $this->extract_img_details($path)[0];
+    // stop using ImageKit transformation due to file names like backpain-360x124.jpg where backpain.jpg does't exist
+    if (false) {
+      $transformation = array();
+      if ($img['w']) array_push($transformation, 'w-' . $img['w']);
+      if ($img['h']) array_push($transformation, 'h-' . $img['h']);
+      $transformationExist = strpos($img['urlWithoutHostAndParam'], 'tr');
 
-			$to_replace = $img['raw'];
-			$extra_params = $img['extra'] ? '&amp;'.$img['extra'] : '';
-			$final_url = $this->cdn_url.$transformationString.$img['urlWithoutHostAndParam'].'.'.$img['type'].$extra_params;
-		} else {
-			$final_url = $this->cdn_url . $path;
-		}
+      if ($transformationExist === false) {
+        $transformationString = "tr:" . implode(',', $transformation) . "/";
+      }
+      else {
+        $transformationString = "";
+      }
 
-		return $quote . $final_url;
-	}
+      $to_replace = $img['raw'];
+      $extra_params = $img['extra'] ? '&amp;' . $img['extra'] : '';
+      $final_url = $this->cdn_url . $transformationString . $img['urlWithoutHostAndParam'] . '.' . $img['type'] . $extra_params;
+    }
+    else {
+      $final_url = $this->cdn_url . $path;
+    }
 
-	public function replace_all_links( $buffer ) {
-		$this->fill_regexps();
+    ImageKitHelper::log_debug("Rewriting", $path . " => " . $final_url);
 
-		$srcset_pattern = '~srcset\s*=\s*[\"\'](.*?)[\"\']~';
-		$buffer = preg_replace_callback(
-			$srcset_pattern, array( $this, '_srcset_replace_callback' ), $buffer
-		);
+    return $quote . $final_url;
+  }
 
-		foreach ( $this->_regexps as $regexp ) {
-			$buffer = preg_replace_callback(
-				$regexp, array( $this, 'rewrite_url' ), $buffer
-			);
-		}
+  public function replace_all_links($buffer) {
+    $this->fill_regexps();
 
-		$buffer = $this->replace_placeholders( $buffer );
-        
-		return $buffer;
-	} 
+    ImageKitHelper::log_debug("IK_REGEXPS", $this->_regexps);
 
-	private function replace_placeholders( $buffer ) {
-		foreach ( $this->_placeholders as $srcset_id => $srcset_content ) {
-			$buffer = str_replace( $srcset_id, $srcset_content, $buffer );
-		}
-		return $buffer;
-	}
+    $srcset_pattern = '~srcset\s*=\s*[\"\'](.*?)[\"\']~';
+    $buffer = preg_replace_callback($srcset_pattern, array(
+      $this,
+      '_srcset_replace_callback'
+    ) , $buffer);
 
-	function _srcset_replace_callback( $matches ) {
-		list( $match, $srcset ) = $matches;
-		if ( empty( $this->_regexps ) )
-			return $match;
-		$index = "%srcset-" . count( $this->_placeholders ) . "%";
+    foreach ($this->_regexps as $regexp) {
+      $buffer = preg_replace_callback($regexp, array(
+        $this,
+        'rewrite_url'
+      ) , $buffer);
+    }
 
-		$srcset_urls = explode( ',', $srcset );
-		$new_srcset_urls = array();
+    // @TODO: Remove Placeholders as they are unessential
+    $buffer = $this->replace_placeholders($buffer);
 
-		foreach ( $srcset_urls as $set ) {
+    $buffer = ImageKitHelper::print_debug_logs($buffer);
 
-			preg_match( "~(?P<spaces>^\s*)(?P<url>\S+)(?P<rest>.*)~", $set, $parts );
-			if ( isset( $parts['url'] ) ) {
+    return $buffer;
+  }
 
-				foreach ( $this->_regexps as $regexp ) {
-					$new_url = preg_replace_callback( $regexp, array(
-							$this,
-							'rewrite_url'
-						), '"' . $parts['url'] . '">' );
+  private function replace_placeholders($buffer) {
+    foreach ($this->_placeholders as $srcset_id => $srcset_content) {
+      $buffer = str_replace($srcset_id, $srcset_content, $buffer);
+    }
+    return $buffer;
+  }
 
-					if ( '"' . $parts['url'] . '">' != $new_url ) {
-						$parts['url'] = substr( $new_url, 1, -2 );
-						break;
-					}
-				}
-				$new_srcset_urls[] = $parts['spaces'] .$parts['url']
-					. $parts['rest'];
-			} else {
-				$new_srcset_urls[] = $set;
-			}
+  function _srcset_replace_callback($matches) {
+    list($match, $srcset) = $matches;
+    if (empty($this->_regexps)) return $match;
+    $index = "%srcset-" . count($this->_placeholders) . "%";
 
-		}
-		$this->_placeholders[$index] = implode( ',', $new_srcset_urls );
-		return 'srcset="' . $index . '"';
-	}
+    $srcset_urls = explode(',', $srcset);
+    $new_srcset_urls = array();
 
-	private function fill_regexps() {
-		$regexps = array();
+    foreach ($srcset_urls as $set) {
 
-		$site_path = ImageKitHelper::site_url_uri();
-		$domain_url_regexp = ImageKitHelper::home_domain_root_url_regexp();
+      preg_match("~(?P<spaces>^\s*)(?P<url>\S+)(?P<rest>.*)~", $set, $parts);
+      if (isset($parts['url'])) {
 
-		$site_domain_url_regexp = false;
-		if ( $domain_url_regexp != ImageKitHelper::get_url_regexp(
-			ImageKitHelper::url_to_host( site_url() ) ) )
-			$site_domain_url_regexp = ImageKitHelper::get_url_regexp(
-				ImageKitHelper::url_to_host( site_url() )
-			);
+        foreach ($this->_regexps as $regexp) {
+          $new_url = preg_replace_callback($regexp, array(
+            $this,
+            'rewrite_url'
+          ) , '"' . $parts['url'] . '">');
 
-		// regex for allowed file types
-		$mask = $this->imagekit_options['file_type'];
-		if ( $mask != '' ) {
-			$regexps[] = '~(["\'(=])\s*((' . $domain_url_regexp .
-				')?(' .
-				ImageKitHelper::preg_quote( $site_path . WPINC ) .
-				'/(' . ImageKitHelper::get_regexp_by_mask( $mask ) . ')([^"\'() >]*)))~i';
-			if ( $site_domain_url_regexp )
-				$regexps[] = '~(["\'(=])\s*((' .
-					$site_domain_url_regexp . ')?(' .
-					ImageKitHelper::preg_quote( $site_path . WPINC ) .
-					'/(' . ImageKitHelper::get_regexp_by_mask( $mask ) .
-					')([^"\'() >]*)))~i';
+          if ('"' . $parts['url'] . '">' != $new_url) {
+            $parts['url'] = substr($new_url, 1, -2);
+            break;
+          }
+        }
+        $new_srcset_urls[] = $parts['spaces'] . $parts['url'] . $parts['rest'];
+      }
+      else {
+        $new_srcset_urls[] = $set;
+      }
 
-			// allow same file formats for themes
-			$theme_dir = preg_replace( '~'
-			. $domain_url_regexp . '~i', '', get_theme_root_uri() );
-			$regexps[] = '~(["\'(=])\s*((' . $domain_url_regexp . ')?(' .
-				ImageKitHelper::preg_quote( $theme_dir ) . '/(' .
-				ImageKitHelper::get_regexp_by_mask( $mask ) . ')([^"\'() >]*)))~i';
+    }
+    $this->_placeholders[$index] = implode(',', $new_srcset_urls);
+    return 'srcset="' . $index . '"';
+  }
 
-			if ( $site_domain_url_regexp ) {
-				$theme_dir2 = preg_replace( '~' . $site_domain_url_regexp
-					. '~i', '', get_theme_root_uri() );
-				$regexps[] = '~(["\'(=])\s*((' .
-					$site_domain_url_regexp . ')?(' .
-					ImageKitHelper::preg_quote( $theme_dir ) . '/(' .
-					ImageKitHelper::get_regexp_by_mask( $mask ) .
-					')([^"\'() >]*)))~i';
-				$regexps[] = '~(["\'(=])\s*((' .
-					$site_domain_url_regexp . ')?(' .
-					ImageKitHelper::preg_quote( $theme_dir2 ) .
-					'/(' . ImageKitHelper::get_regexp_by_mask( $mask ) .
-					')([^"\'() >]*)))~i';
-			}
+  private function fill_regexps() {
+    $regexps = array();
 
-			// allow same file formats for uploads
-			$upload_info = ImageKitHelper::upload_info();
-			$upload_dir = $upload_info["baseurlpath"];
-			$regexps[] = '~(["\'(=])\s*((' . $domain_url_regexp . ')?(' .
-				ImageKitHelper::preg_quote( $upload_dir ) . '(' .
-				ImageKitHelper::get_regexp_by_mask( $mask ) . ')([^"\'() >]*)))~i';
+    $site_path = ImageKitHelper::site_url_uri();
+    $domain_url_regexp = ImageKitHelper::home_domain_root_url_regexp();
 
-			if ( $site_domain_url_regexp ) {
-				$regexps[] = '~(["\'(=])\s*((' .
-					$site_domain_url_regexp . ')?(' .
-					ImageKitHelper::preg_quote( $upload_dir ) . '(' .
-					ImageKitHelper::get_regexp_by_mask( $mask ) .
-					')([^"\'() >]*)))~i';
-				$regexps[] = '~(["\'(=])\s*((' .
-					$site_domain_url_regexp . ')?(' .
-					ImageKitHelper::preg_quote( $upload_dir ) .
-					'(' . ImageKitHelper::get_regexp_by_mask( $mask ) .
-					')([^"\'() >]*)))~i';
-			}
-		}
-		
-		$masks = explode(PHP_EOL,$this->imagekit_options['custom_files']);
+    $site_domain_url_regexp = false;
+    if ($domain_url_regexp != ImageKitHelper::get_url_regexp(ImageKitHelper::url_to_host(site_url()))) $site_domain_url_regexp = ImageKitHelper::get_url_regexp(ImageKitHelper::url_to_host(site_url()));
 
-		if ( count( $masks ) ) {
-			$custom_regexps_urls = array();
-			$custom_regexps_uris = array();
-			$custom_regexps_docroot_related = array();
+    // regex for allowed file types
+    $mask = $this->imagekit_options['file_type'];
+    if ($mask != '') {
+      $regexps[] = '~(["\'(=])\s*((' . $domain_url_regexp . ')?(' . ImageKitHelper::preg_quote($site_path . WPINC) . '/(' . ImageKitHelper::get_regexp_by_mask($mask) . ')([^"\'() >]*)))~i';
+      if ($site_domain_url_regexp) $regexps[] = '~(["\'(=])\s*((' . $site_domain_url_regexp . ')?(' . ImageKitHelper::preg_quote($site_path . WPINC) . '/(' . ImageKitHelper::get_regexp_by_mask($mask) . ')([^"\'() >]*)))~i';
 
-			foreach ( $masks as $mask ) {
-				if ( !empty( $mask ) ) {
-					if ( ImageKitHelper::is_url( $mask ) ) {
-						$url_match = array();
-						if ( preg_match( '~^((https?:)?//([^/]*))(.*)~', $mask, $url_match ) ) {
-							$custom_regexps_urls[] = array(
-								'domain_url' => ImageKitHelper::get_url_regexp(
-									$url_match[1] ),
-								'uri' => ImageKitHelper::get_regexp_by_mask( $url_match[4] )
-							);
-						}
-					} elseif ( substr( $mask, 0, 1 ) == '/' ) {   // uri
-						$custom_regexps_uris[] = ImageKitHelper::get_regexp_by_mask( $mask );
-					} else {
-						$file = ImageKitHelper::normalize_path( $mask );   // \ -> backspaces
-						$file = str_replace( ImageKitHelper::site_root(), '', $file );
-						$file = ltrim( $file, '/' );
+      // allow same file formats for themes
+      $theme_dir = preg_replace('~' . $domain_url_regexp . '~i', '', get_theme_root_uri());
+      $regexps[] = '~(["\'(=])\s*((' . $domain_url_regexp . ')?(' . ImageKitHelper::preg_quote($theme_dir) . '/(' . ImageKitHelper::get_regexp_by_mask($mask) . ')([^"\'() >]*)))~i';
 
-						$custom_regexps_docroot_related[] = ImageKitHelper::get_regexp_by_mask( $mask );
-					}
-				}
-			}
+      if ($site_domain_url_regexp) {
+        $theme_dir2 = preg_replace('~' . $site_domain_url_regexp . '~i', '', get_theme_root_uri());
+        $regexps[] = '~(["\'(=])\s*((' . $site_domain_url_regexp . ')?(' . ImageKitHelper::preg_quote($theme_dir) . '/(' . ImageKitHelper::get_regexp_by_mask($mask) . ')([^"\'() >]*)))~i';
+        $regexps[] = '~(["\'(=])\s*((' . $site_domain_url_regexp . ')?(' . ImageKitHelper::preg_quote($theme_dir2) . '/(' . ImageKitHelper::get_regexp_by_mask($mask) . ')([^"\'() >]*)))~i';
+      }
 
-			if ( count( $custom_regexps_urls ) > 0 ) {
-				foreach ( $custom_regexps_urls as $regexp ) {
-					$regexps[] = '~(["\'(=])\s*((' . $regexp['domain_url'] .
-					')?((' . $regexp['uri'] . ')([^"\'() >]*)))~i';
-				}
-			}
-			if ( count( $custom_regexps_uris ) > 0 ) {
-				$regexps[] = '~(["\'(=])\s*((' . $domain_url_regexp .
-					')?((' . implode( '|', $custom_regexps_uris ) . ')([^"\'() >]*)))~i';
-			}
+      // allow same file formats for uploads
+      $upload_info = ImageKitHelper::upload_info();
+      $upload_dir = $upload_info["baseurlpath"];
+      $regexps[] = '~(["\'(=])\s*((' . $domain_url_regexp . ')?(' . ImageKitHelper::preg_quote($upload_dir) . '(' . ImageKitHelper::get_regexp_by_mask($mask) . ')([^"\'() >]*)))~i';
 
-			if ( count( $custom_regexps_docroot_related ) > 0 ) {
-				$regexps[] = '~(["\'(=])\s*((' . $domain_url_regexp .
-					')?(' . ImageKitHelper::preg_quote( $site_path ) .
-					'(' . implode( '|', $custom_regexps_docroot_related ) . ')([^"\'() >]*)))~i';
-				if ( $site_domain_url_regexp )
-					$regexps[] = '~(["\'(=])\s*((' .
-						$site_domain_url_regexp . ')?(' .
-						ImageKitHelper::preg_quote( $site_path ) . '(' .
-						implode( '|', $custom_regexps_docroot_related ) . ')([^"\'() >]*)))~i';
-			}
-		}
+      if ($site_domain_url_regexp) {
+        $regexps[] = '~(["\'(=])\s*((' . $site_domain_url_regexp . ')?(' . ImageKitHelper::preg_quote($upload_dir) . '(' . ImageKitHelper::get_regexp_by_mask($mask) . ')([^"\'() >]*)))~i';
+        $regexps[] = '~(["\'(=])\s*((' . $site_domain_url_regexp . ')?(' . ImageKitHelper::preg_quote($upload_dir) . '(' . ImageKitHelper::get_regexp_by_mask($mask) . ')([^"\'() >]*)))~i';
+      }
+    }
 
-		$this->_regexps = $regexps;
-	}
+    $masks = explode(PHP_EOL, $this->imagekit_options['custom_files']);
 
-	/**
-	 *
-	 *
-	 * @param unknown $domain_url_regexp
-	 * @param unknown $baseurl
-	 * @param unknown $upload_info
-	 * @param unknown $regexps
-	 * @return array
-	 */
-	 private function make_uploads_regexes( $domain_url_regexp, $baseurl,
-	 $upload_info, $regexps ) {
-	 if ( preg_match( '~' . $domain_url_regexp . '~i', $baseurl ) ) {
-		 $regexps[] = '~(["\'(=])\s*((' . $domain_url_regexp . ')?('
-			 . ImageKitHelper::preg_quote( $upload_info['baseurlpath'] )
-			 . '([^"\')>]+)))~i';
-	 } else {
-		 $parsed = @parse_url( $baseurl );
-		 $upload_url_domain_regexp = isset( $parsed['host'] )
-			 ? ImageKitHelper::get_url_regexp( $parsed['scheme'] . '://'
-			 . $parsed['host'] ) : $domain_url_regexp;
-		 $baseurlpath = isset( $parsed['path'] ) ? rtrim( $parsed['path'], '/' ) : '';
-		 if ( $baseurlpath )
-			 $regexps[] = '~(["\'])\s*((' . $upload_url_domain_regexp . ')?('
-				 . ImageKitHelper::preg_quote( $baseurlpath )
-				 . '([^"\'>]+)))~i';
-		 else
-			 $regexps[] = '~(["\'])\s*((' . $upload_url_domain_regexp
-				 . ')(([^"\'>]+)))~i';
-	 }
-	 return $regexps;
- }
+    if (count($masks)) {
+      $custom_regexps_urls = array();
+      $custom_regexps_uris = array();
+      $custom_regexps_docroot_related = array();
+
+      foreach ($masks as $mask) {
+        if (!empty($mask)) {
+          if (ImageKitHelper::is_url($mask)) {
+            $url_match = array();
+            if (preg_match('~^((https?:)?//([^/]*))(.*)~', $mask, $url_match)) {
+              $custom_regexps_urls[] = array(
+                'domain_url' => ImageKitHelper::get_url_regexp($url_match[1]) ,
+                'uri' => ImageKitHelper::get_regexp_by_mask($url_match[4])
+              );
+            }
+          }
+          elseif (substr($mask, 0, 1) == '/') { // uri
+            $custom_regexps_uris[] = ImageKitHelper::get_regexp_by_mask($mask);
+          }
+          else {
+            $file = ImageKitHelper::normalize_path($mask); // \ -> backspaces
+            $file = str_replace(ImageKitHelper::site_root() , '', $file);
+            $file = ltrim($file, '/');
+
+            $custom_regexps_docroot_related[] = ImageKitHelper::get_regexp_by_mask($mask);
+          }
+        }
+      }
+
+      if (count($custom_regexps_urls) > 0) {
+        foreach ($custom_regexps_urls as $regexp) {
+          $regexps[] = '~(["\'(=])\s*((' . $regexp['domain_url'] . ')?((' . $regexp['uri'] . ')([^"\'() >]*)))~i';
+        }
+      }
+      if (count($custom_regexps_uris) > 0) {
+        $regexps[] = '~(["\'(=])\s*((' . $domain_url_regexp . ')?((' . implode('|', $custom_regexps_uris) . ')([^"\'() >]*)))~i';
+      }
+
+      if (count($custom_regexps_docroot_related) > 0) {
+        $regexps[] = '~(["\'(=])\s*((' . $domain_url_regexp . ')?(' . ImageKitHelper::preg_quote($site_path) . '(' . implode('|', $custom_regexps_docroot_related) . ')([^"\'() >]*)))~i';
+        if ($site_domain_url_regexp) $regexps[] = '~(["\'(=])\s*((' . $site_domain_url_regexp . ')?(' . ImageKitHelper::preg_quote($site_path) . '(' . implode('|', $custom_regexps_docroot_related) . ')([^"\'() >]*)))~i';
+      }
+    }
+
+    $this->_regexps = $regexps;
+  }
+
 }
+
